@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUZAO — Creative Studio</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #151821;
+      --subpanel: #0e1017;
+      --accent: #d4af37;
+      --accent-soft: rgba(212, 175, 55, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      object-fit: cover;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0;
+    }
+    .lang-switch { display: flex; gap: 6px; }
+    .lang-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #2a2f3d;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .lang-btn.active { border-color: var(--accent); color: var(--accent); }
+    .tabs {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 13px 10px;
+      border-radius: 12px;
+      border: 1px solid #2a2f3d;
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .container {
+      width: 100%;
+      max-width: 1040px;
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 18px; }
+    .tab-pane.active { display: flex; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .upload-zone {
+      border: 2px dashed rgba(212, 175, 55, 0.45);
+      border-radius: 12px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--subpanel);
+      display: block;
+    }
+    .upload-zone:hover { border-color: var(--accent); }
+    .upload-zone input { display: none; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--subpanel);
+      border: 1px solid #2a2f3d;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    canvas#wave {
+      width: 100%;
+      height: 140px;
+      background: var(--subpanel);
+      border-radius: 10px;
+      border: 1px solid #2a2f3d;
+      display: block;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid-2, .cover-layout { grid-template-columns: 1fr; }
+    }
+    label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="text"], select, input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #2a2f3d;
+      background: var(--subpanel);
+      color: #fff;
+      font-size: 14px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .opt-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-opt {
+      flex: 1;
+      min-width: 84px;
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1px solid #2a2f3d;
+      background: var(--subpanel);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .btn-opt.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+    }
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #e5c158, #b8860b);
+      color: #000;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn-sec {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    canvas#coverCanvas {
+      max-width: 100%;
+      max-height: 560px;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .pack-grid { grid-template-columns: 1fr; } }
+    .pack-card {
+      background: var(--subpanel);
+      border: 1px solid #2a2f3d;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pack-title { font-size: 17px; font-weight: 800; color: #fff; }
+    .pack-meta { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .pack-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .status { font-size: 13px; color: var(--accent); text-align: center; margin-top: 10px; min-height: 18px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <img src="/favicon.png" alt="BUZAO" onerror="this.style.display='none'" />
+      <h1>BUZAO Studio</h1>
+    </div>
+    <div class="lang-switch">
+      <button type="button" class="lang-btn" data-lang="uk">UA</button>
+      <button type="button" class="lang-btn" data-lang="ru">RU</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="audio" id="tabAudio">Audio Lab</button>
+    <button type="button" class="tab-btn" data-tab="cover" id="tabCover">Cover Studio</button>
+    <button type="button" class="tab-btn" data-tab="packs" id="tabPacks">Remix Packs</button>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: AUDIO LAB -->
+    <div class="tab-pane active" id="pane-audio">
+      <div class="card">
+        <label class="upload-zone">
+          <div id="aUploadTitle" style="font-size: 16px; font-weight: 700; color: #fff;">Оберіть аудіо або відео файл (MP3, WAV, M4A, MP4)</div>
+          <div id="aUploadSub" style="font-size: 12px; color: var(--muted); margin-top: 6px;">Аналіз BPM і тональності, обрізка, авто-мастеринг та конвертація у браузері</div>
+          <input type="file" id="audioInput" accept="audio/*,video/mp4,video/quicktime" />
+        </label>
+
+        <div class="stats hidden" id="aStats">
+          <div class="stat-box">
+            <div class="stat-label" id="lblBpm">Темп (BPM)</div>
+            <div class="stat-val" id="valBpm">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblKey">Тональність (Key)</div>
+            <div class="stat-val" id="valKey">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblDur">Тривалість</div>
+            <div class="stat-val" id="valDur">0:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblSel">Фрагмент</div>
+            <div class="stat-val" id="valSel">0:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="aEditor">
+        <label id="lblWave">Звукова хвиля та обрізка</label>
+        <canvas id="wave" width="960" height="140"></canvas>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label><span id="lblStart">Початок:</span> <span id="txtStart" style="color:#fff;">0.0 s</span></label>
+            <input type="range" id="rangeStart" min="0" max="100" step="0.1" value="0" />
+          </div>
+          <div>
+            <label><span id="lblEnd">Кінець:</span> <span id="txtEnd" style="color:#fff;">0.0 s</span></label>
+            <input type="range" id="rangeEnd" min="0" max="100" step="0.1" value="100" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label id="lblMaster">Авто-мастеринг пресет</label>
+            <div class="opt-row">
+              <button type="button" class="btn-opt active" data-master="none" id="mNone">Оригінал</button>
+              <button type="button" class="btn-opt" data-master="night">Night Bass</button>
+              <button type="button" class="btn-opt" data-master="club">Club Loud</button>
+              <button type="button" class="btn-opt" data-master="stream">Stream -14</button>
+            </div>
+          </div>
+          <div>
+            <label id="lblVocalMode">Режим вокалу та формат</label>
+            <div class="grid-2">
+              <select id="vocalMode">
+                <option value="normal" id="vNorm">Повний мікс</option>
+                <option value="karaoke" id="vKaraoke">Караоке (мінус вокал)</option>
+              </select>
+              <select id="outFormat">
+                <option value="wav">WAV (Lossless 16-bit)</option>
+                <option value="mp3">MP3 / Audio High</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label id="lblFade">Плавне згасання (Fade In / Out)</label>
+            <select id="fadeOpt">
+              <option value="0" id="fNone">Без Fade</option>
+              <option value="1" id="fShort">1 секунда</option>
+              <option value="2" id="fLong">2 секунди</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:10px;">
+            <button type="button" class="btn-sec" id="btnPlay">▶ Прослухати</button>
+            <button type="button" class="btn-main" id="btnExport">Завантажити</button>
+          </div>
+        </div>
+        <div class="status" id="aStatus"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COVER STUDIO -->
+    <div class="tab-pane" id="pane-cover">
+      <div class="cover-layout">
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label id="cFmtLbl">Формат обкладинки</label>
+            <select id="cFormat">
+              <option value="square" id="cOptSq">Реліз (3000 × 3000 px)</option>
+              <option value="story" id="cOptSt">Stories / Reels (1080 × 1920 px)</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="cImgLbl">Фонове зображення</label>
+            <input type="file" id="cUpload" accept="image/*" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label id="cArtLbl">Артист</label>
+              <input type="text" id="cArtist" value="BUZAO" maxlength="30" />
+            </div>
+            <div>
+              <label id="cTitLbl">Назва треку</label>
+              <input type="text" id="cTitle" value="NIGHT DRIVE" maxlength="35" />
+            </div>
+          </div>
+
+          <div>
+            <label id="cColLbl">Кольоровий пресет</label>
+            <div class="opt-row">
+              <button type="button" class="btn-opt active" data-cfilter="gold">Gold</button>
+              <button type="button" class="btn-opt" data-cfilter="neon">Night</button>
+              <button type="button" class="btn-opt" data-cfilter="bw">B&amp;W</button>
+              <button type="button" class="btn-opt" data-cfilter="none" id="cClean">Чистий</button>
+            </div>
+          </div>
+
+          <div>
+            <label id="cFrmLbl">Стиль рамки та оформлення</label>
+            <div class="opt-row">
+              <button type="button" class="btn-opt active" data-frame="single" id="frSingle">Рамка</button>
+              <button type="button" class="btn-opt" data-frame="double" id="frDouble">Подвійна</button>
+              <button type="button" class="btn-opt" data-frame="vinyl" id="frVinyl">Вініл</button>
+              <button type="button" class="btn-opt" data-frame="none" id="frNone">Без рамки</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label><span id="cBrLbl">Яскравість:</span> <span id="vBr">100%</span></label>
+              <input type="range" id="cBright" min="50" max="150" value="100" />
+            </div>
+            <div>
+              <label><span id="cCtLbl">Контраст:</span> <span id="vCt">105%</span></label>
+              <input type="range" id="cContrast" min="60" max="160" value="105" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label><span id="cVgLbl">Віньєтка:</span> <span id="vVg">65%</span></label>
+              <input type="range" id="cVignette" min="0" max="100" value="65" />
+            </div>
+            <div>
+              <label id="cFontLbl">Шрифт тексту</label>
+              <select id="cFont">
+                <option value="sans-serif">Modern Sans</option>
+                <option value="Georgia, serif">Classic Serif</option>
+                <option value="'Courier New', monospace">Mono Tech</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <span>Parental Advisory</span>
+            <input type="checkbox" id="cExplicit" checked />
+          </div>
+
+          <div class="check-row">
+            <span id="cWmLbl">Логотип BUZAO</span>
+            <input type="checkbox" id="cWatermark" checked />
+          </div>
+
+          <button type="button" class="btn-main" id="cDownload">Завантажити PNG</button>
+        </div>
+
+        <div class="preview-box">
+          <canvas id="coverCanvas" width="3000" height="3000"></canvas>
+          <div class="status" id="cResInfo">3000 × 3000 px · Spotify / Apple Music</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: REMIX PACKS -->
+    <div class="tab-pane" id="pane-packs">
+      <div class="card">
+        <div id="pIntro" style="font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 16px;">
+          Офіційні набори для продюсерів та діджеїв: завантажуйте вокал (Acapella), інструментал та MIDI для створення реміксів і ремейків треків BUZAO.
+        </div>
+        <div class="pack-grid">
+          <div class="pack-card">
+            <div>
+              <div class="pack-title">BUZAO — Новогодняя</div>
+              <div class="pack-meta">126 BPM · Am · Stems + Acapella</div>
+            </div>
+            <div class="pack-desc" id="pDesc1">Чиста вокальна доріжка, бас-лінія та ударні партії для клубних реміксів.</div>
+            <a href="https://6uzao.com" target="_blank" style="text-decoration:none;"><button type="button" class="btn-sec" id="pBtn1">Завантажити пак</button></a>
+          </div>
+
+          <div class="pack-card">
+            <div>
+              <div class="pack-title">BUZAO — Колір лаванди</div>
+              <div class="pack-meta">122 BPM · Fm · Vocal + Instrumental</div>
+            </div>
+            <div class="pack-desc" id="pDesc2">Атмосферний вокал та основні синтезатори для Deep House та melodic-ремейків.</div>
+            <a href="https://6uzao.com" target="_blank" style="text-decoration:none;"><button type="button" class="btn-sec" id="pBtn2">Завантажити пак</button></a>
+          </div>
+
+          <div class="pack-card">
+            <div>
+              <div class="pack-title">BUZAO — Чистая химия</div>
+              <div class="pack-meta">124 BPM · Gm · Full Remix Kit</div>
+            </div>
+            <div class="pack-desc" id="pDesc3">Студійна акапела без реверберації та мінусовка у форматі WAV 24-bit.</div>
+            <a href="https://6uzao.com" target="_blank" style="text-decoration:none;"><button type="button" class="btn-sec" id="pBtn3">Завантажити пак</button></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      uk: {
+        aUploadTitle: 'Оберіть аудіо або відео файл (MP3, WAV, M4A, MP4)',
+        aUploadSub: 'Аналіз BPM і тональності, обрізка, авто-мастеринг та конвертація у браузері',
+        lblBpm: 'Темп (BPM)',
+        lblKey: 'Тональність',
+        lblDur: 'Тривалість',
+        lblSel: 'Фрагмент',
+        lblWave: 'Звукова хвиля та обрізка',
+        lblStart: 'Початок:',
+        lblEnd: 'Кінець:',
+        lblMaster: 'Авто-мастеринг пресет',
+        mNone: 'Оригінал',
+        lblVocalMode: 'Режим вокалу та формат',
+        vNorm: 'Повний мікс',
+        vKaraoke: 'Караоке (мінус вокал)',
+        lblFade: 'Плавне згасання (Fade In / Out)',
+        fNone: 'Без Fade',
+        fShort: '1 секунда',
+        fLong: '2 секунди',
+        btnPlay: '▶ Прослухати',
+        btnStop: '⏹ Стоп',
+        btnExport: 'Завантажити',
+        decoding: 'Аналіз аудіо, розрахунок BPM та тональності...',
+        rendering: 'Обробка та збереження файлу...',
+        done: 'Готово! Файл збережено.',
+        cFmtLbl: 'Формат обкладинки',
+        cOptSq: 'Реліз (3000 × 3000 px)',
+        cOptSt: 'Stories / Reels (1080 × 1920 px)',
+        cImgLbl: 'Фонове зображення',
+        cArtLbl: 'Артист',
+        cTitLbl: 'Назва треку',
+        cColLbl: 'Кольоровий пресет',
+        cClean: 'Чистий',
+        cFrmLbl: 'Стиль рамки та оформлення',
+        frSingle: 'Рамка',
+        frDouble: 'Подвійна',
+        frVinyl: 'Вініл',
+        frNone: 'Без рамки',
+        cBrLbl: 'Яскравість:',
+        cCtLbl: 'Контраст:',
+        cVgLbl: 'Віньєтка:',
+        cFontLbl: 'Шрифт тексту',
+        cWmLbl: 'Логотип BUZAO',
+        cDownload: 'Завантажити PNG',
+        pIntro: 'Офіційні набори для продюсерів та діджеїв: завантажуйте вокал (Acapella), інструментал та MIDI для створення реміксів і ремейків треків BUZAO.',
+        pBtn: 'Завантажити пак'
+      },
+      ru: {
+        aUploadTitle: 'Выберите аудио или видео файл (MP3, WAV, M4A, MP4)',
+        aUploadSub: 'Анализ BPM и тональности, обрезка, авто-мастеринг и конвертация в браузере',
+        lblBpm: 'Темп (BPM)',
+        lblKey: 'Тональность',
+        lblDur: 'Длительность',
+        lblSel: 'Фрагмент',
+        lblWave: 'Звуковая волна и обрезка',
+        lblStart: 'Начало:',
+        lblEnd: 'Конец:',
+        lblMaster: 'Авто-мастеринг пресет',
+        mNone: 'Оригинал',
+        lblVocalMode: 'Режим вокала и формат',
+        vNorm: 'Полный микс',
+        vKaraoke: 'Караоке (минус вокал)',
+        lblFade: 'Плавное затухание (Fade In / Out)',
+        fNone: 'Без Fade',
+        fShort: '1 секунда',
+        fLong: '2 секунды',
+        btnPlay: '▶ Прослушать',
+        btnStop: '⏹ Стоп',
+        btnExport: 'Скачать',
+        decoding: 'Анализ аудио, расчёт BPM и тональности...',
+        rendering: 'Обработка и сохранение файла...',
+        done: 'Готово! Файл сохранён.',
+        cFmtLbl: 'Формат обложки',
+        cOptSq: 'Релиз (3000 × 3000 px)',
+        cOptSt: 'Stories / Reels (1080 × 1920 px)',
+        cImgLbl: 'Фоновое изображение',
+        cArtLbl: 'Артист',
+        cTitLbl: 'Название трека',
+        cColLbl: 'Цветовой пресет',
+        cClean: 'Чистый',
+        cFrmLbl: 'Стиль рамки и оформления',
+        frSingle: 'Рамка',
+        frDouble: 'Двойная',
+        frVinyl: 'Винил',
+        frNone: 'Без рамки',
+        cBrLbl: 'Яркость:',
+        cCtLbl: 'Контраст:',
+        cVgLbl: 'Виньетка:',
+        cFontLbl: 'Шрифт текста',
+        cWmLbl: 'Логотип BUZAO',
+        cDownload: 'Скачать PNG',
+        pIntro: 'Официальные наборы для продюсеров и диджеев: скачивайте вокал (Acapella), инструментал и MIDI для создания ремиксов и ремейков треков BUZAO.',
+        pBtn: 'Скачать пак'
+      },
+      en: {
+        aUploadTitle: 'Select Audio or Video File (MP3, WAV, M4A, MP4)',
+        aUploadSub: 'BPM & Key detection, waveform trimming, auto-mastering and format conversion',
+        lblBpm: 'Tempo (BPM)',
+        lblKey: 'Musical Key',
+        lblDur: 'Duration',
+        lblSel: 'Selection',
+        lblWave: 'Waveform & Trimmer',
+        lblStart: 'Start:',
+        lblEnd: 'End:',
+        lblMaster: 'Auto-Mastering Preset',
+        mNone: 'Original',
+        lblVocalMode: 'Vocal Mode & Export Format',
+        vNorm: 'Full Mix',
+        vKaraoke: 'Karaoke (Vocal Cut)',
+        lblFade: 'Fade In / Out',
+        fNone: 'No Fade',
+        fShort: '1 second',
+        fLong: '2 seconds',
+        btnPlay: '▶ Preview',
+        btnStop: '⏹ Stop',
+        btnExport: 'Download',
+        decoding: 'Analyzing audio, detecting BPM & Key...',
+        rendering: 'Mastering & rendering file...',
+        done: 'Done! File downloaded.',
+        cFmtLbl: 'Cover Format',
+        cOptSq: 'Release (3000 × 3000 px)',
+        cOptSt: 'Stories / Reels (1080 × 1920 px)',
+        cImgLbl: 'Background Image',
+        cArtLbl: 'Artist',
+        cTitLbl: 'Track Title',
+        cColLbl: 'Color Preset',
+        cClean: 'Clean',
+        cFrmLbl: 'Frame & Layout Style',
+        frSingle: 'Frame',
+        frDouble: 'Double',
+        frVinyl: 'Vinyl',
+        frNone: 'No Frame',
+        cBrLbl: 'Brightness:',
+        cCtLbl: 'Contrast:',
+        cVgLbl: 'Vignette:',
+        cFontLbl: 'Font Family',
+        cWmLbl: 'BUZAO Logo',
+        cDownload: 'Download PNG',
+        pIntro: 'Official stems for producers & DJs: download studio acapellas, instrumentals and MIDI kits for BUZAO remixes.',
+        pBtn: 'Download Pack'
+      }
+    };
+
+    function detectLang() {
+      const u = new URLSearchParams(window.location.search).get('lang');
+      const s = localStorage.getItem('lang') || localStorage.getItem('language') || localStorage.getItem('siteLang');
+      const h = document.documentElement.lang;
+      const n = (navigator.language || 'uk').slice(0, 2);
+      const raw = (u || s || h || n || 'uk').toLowerCase().slice(0, 2);
+      if (raw === 'ua' || raw === 'uk') return 'uk';
+      if (raw === 'ru') return 'ru';
+      if (raw === 'en') return 'en';
+      return 'uk';
+    }
+
+    let currentLang = detectLang();
+    let isPlaying = false;
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('lang', lang);
+      document.documentElement.lang = lang;
+      const t = i18n[lang] || i18n.uk;
+
+      Object.keys(t).forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.textContent = t[k];
+      });
+      document.getElementById('btnPlay').textContent = isPlaying ? t.btnStop : t.btnPlay;
+      ['pBtn1', 'pBtn2', 'pBtn3'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = t.pBtn;
+      });
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+
+    // TABS
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'cover') renderCover();
+      });
+    });
+
+    // ================= AUDIO LAB =================
+    let audioCtx = null;
+    let audioBuffer = null;
+    let baseFileName = 'buzao_audio';
+    let masterPreset = 'none';
+    let previewSource = null;
+
+    const waveCanvas = document.getElementById('wave');
+    const wCtx = waveCanvas.getContext('2d');
+    const rangeStart = document.getElementById('rangeStart');
+    const rangeEnd = document.getElementById('rangeEnd');
+
+    document.querySelectorAll('[data-master]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-master]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        masterPreset = b.dataset.master;
+      });
+    });
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function detectBPM(buffer) {
+      const data = buffer.getChannelData(0);
+      const sr = buffer.sampleRate;
+      const step = Math.floor(sr * 0.01);
+      const energies = [];
+      for (let i = 0; i < data.length; i += step) {
+        let sum = 0;
+        for (let j = 0; j < step && i + j < data.length; j++) sum += data[i + j] * data[i + j];
+        energies.push(sum / step);
+      }
+      const peaks = [];
+      for (let i = 2; i < energies.length - 2; i++) {
+        if (energies[i] > energies[i - 1] && energies[i] > energies[i + 1] && energies[i] > 0.01) peaks.push(i * 0.01);
+      }
+      const intervals = {};
+      for (let i = 1; i < peaks.length; i++) {
+        const diff = peaks[i] - peaks[i - 1];
+        if (diff >= 0.3 && diff <= 1.0) {
+          let bpm = Math.round(60 / diff);
+          while (bpm < 82) bpm *= 2;
+          while (bpm > 165) bpm = Math.round(bpm / 2);
+          intervals[bpm] = (intervals[bpm] || 0) + 1;
+        }
+      }
+      let best = 124, maxC = 0;
+      for (const [k, v] of Object.entries(intervals)) {
+        if (v > maxC) { maxC = v; best = parseInt(k, 10); }
+      }
+      return best;
+    }
+
+    function detectMusicalKey(buffer) {
+      const data = buffer.getChannelData(0);
+      const sr = buffer.sampleRate;
+      const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const chroma = new Float64Array(12);
+      const len = Math.min(data.length, sr * 20);
+      const step = 4;
+      for (let pitch = 0; pitch < 12; pitch++) {
+        let power = 0;
+        for (let oct = 2; oct <= 4; oct++) {
+          const midi = 12 * (oct + 1) + pitch;
+          const freq = 440 * Math.pow(2, (midi - 69) / 12);
+          const omega = (2 * Math.PI * freq * step) / sr;
+          let re = 0, im = 0;
+          for (let i = 0; i < len; i += step) {
+            const angle = omega * (i / step);
+            re += data[i] * Math.cos(angle);
+            im += data[i] * Math.sin(angle);
+          }
+          power += (re * re + im * im) / (len / step);
+        }
+        chroma[pitch] = power;
+      }
+      let bestIdx = 0, bestVal = -1;
+      for (let i = 0; i < 12; i++) {
+        if (chroma[i] > bestVal) { bestVal = chroma[i]; bestIdx = i; }
+      }
+      const minorThird = chroma[(bestIdx + 3) % 12];
+      const majorThird = chroma[(bestIdx + 4) % 12];
+      return notes[bestIdx] + (minorThird >= majorThird ? 'm' : '');
+    }
+
+    function drawWave() {
+      if (!audioBuffer) return;
+      const w = waveCanvas.width, h = waveCanvas.height;
+      const data = audioBuffer.getChannelData(0);
+      const dur = audioBuffer.duration;
+      const sSec = parseFloat(rangeStart.value);
+      const eSec = parseFloat(rangeEnd.value);
+
+      wCtx.clearRect(0, 0, w, h);
+      const step = Math.ceil(data.length / w);
+      const amp = h / 2;
+
+      for (let i = 0; i < w; i++) {
+        let min = 1, max = -1;
+        for (let j = 0; j < step; j++) {
+          const v = data[i * step + j];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        const t = (i / w) * dur;
+        wCtx.fillStyle = (t >= sSec && t <= eSec) ? '#d4af37' : '#374151';
+        wCtx.fillRect(i, (1 + min) * amp, 1, Math.max(1, (max - min) * amp));
+      }
+      document.getElementById('txtStart').textContent = `${sSec.toFixed(1)} s`;
+      document.getElementById('txtEnd').textContent = `${eSec.toFixed(1)} s`;
+      document.getElementById('valSel').textContent = fmtTime(Math.max(0, eSec - sSec));
+    }
+
+    rangeStart.addEventListener('input', () => {
+      if (parseFloat(rangeStart.value) >= parseFloat(rangeEnd.value) - 0.5) {
+        rangeStart.value = Math.max(0, parseFloat(rangeEnd.value) - 0.5);
+      }
+      drawWave();
+    });
+
+    rangeEnd.addEventListener('input', () => {
+      if (parseFloat(rangeEnd.value) <= parseFloat(rangeStart.value) + 0.5) {
+        rangeEnd.value = Math.min(audioBuffer.duration, parseFloat(rangeStart.value) + 0.5);
+      }
+      drawWave();
+    });
+
+    document.getElementById('audioInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const t = i18n[currentLang] || i18n.uk;
+      document.getElementById('aStatus').textContent = t.decoding;
+      baseFileName = file.name.replace(/\.[^/.]+$/, '');
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const arr = await file.arrayBuffer();
+      audioBuffer = await audioCtx.decodeAudioData(arr);
+
+      document.getElementById('valBpm').textContent = `${detectBPM(audioBuffer)} BPM`;
+      document.getElementById('valKey').textContent = detectMusicalKey(audioBuffer);
+      document.getElementById('valDur').textContent = fmtTime(audioBuffer.duration);
+
+      rangeStart.max = audioBuffer.duration;
+      rangeEnd.max = audioBuffer.duration;
+      rangeStart.value = 0;
+      rangeEnd.value = audioBuffer.duration;
+
+      document.getElementById('aStats').classList.remove('hidden');
+      document.getElementById('aEditor').classList.remove('hidden');
+      document.getElementById('aStatus').textContent = '';
+      drawWave();
+    });
+
+    function buildAudioGraph(ctx, srcNode) {
+      let node = srcNode;
+
+      if (document.getElementById('vocalMode').value === 'karaoke' && audioBuffer.numberOfChannels >= 2) {
+        const splitter = ctx.createChannelSplitter(2);
+        const merger = ctx.createChannelMerger(2);
+        const inv = ctx.createGain();
+        inv.gain.value = -1;
+
+        node.connect(splitter);
+        splitter.connect(merger, 0, 0);
+        splitter.connect(inv, 1);
+        inv.connect(merger, 0, 0);
+
+        splitter.connect(merger, 0, 1);
+        inv.connect(merger, 0, 1);
+        node = merger;
+      }
+
+      if (masterPreset !== 'none') {
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = 95;
+
+        const high = ctx.createBiquadFilter();
+        high.type = 'highshelf';
+        high.frequency.value = 8500;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.attack.value = 0.005;
+        comp.release.value = 0.15;
+
+        const gain = ctx.createGain();
+
+        if (masterPreset === 'night') {
+          low.gain.value = 5.5; high.gain.value = 3.5; comp.threshold.value = -16; comp.ratio.value = 4; gain.gain.value = 1.25;
+        } else if (masterPreset === 'club') {
+          low.gain.value = 4.5; high.gain.value = 4.0; comp.threshold.value = -18; comp.ratio.value = 6; gain.gain.value = 1.4;
+        } else if (masterPreset === 'stream') {
+          low.gain.value = 2.0; high.gain.value = 2.0; comp.threshold.value = -14; comp.ratio.value = 3; gain.gain.value = 1.15;
+        }
+
+        node.connect(low);
+        low.connect(high);
+        high.connect(comp);
+        comp.connect(gain);
+        node = gain;
+      }
+      return node;
+    }
+
+    function stopAudioPreview() {
+      if (previewSource) {
+        try { previewSource.stop(); } catch (e) {}
+        previewSource = null;
+      }
+      isPlaying = false;
+      const t = i18n[currentLang] || i18n.uk;
+      document.getElementById('btnPlay').textContent = t.btnPlay;
+    }
+
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      if (!audioBuffer) return;
+      if (isPlaying) { stopAudioPreview(); return; }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const sSec = parseFloat(rangeStart.value);
+      const eSec = parseFloat(rangeEnd.value);
+      previewSource = audioCtx.createBufferSource();
+      previewSource.buffer = audioBuffer;
+      const out = buildAudioGraph(audioCtx, previewSource);
+      out.connect(audioCtx.destination);
+      previewSource.onended = () => stopAudioPreview();
+      previewSource.start(0, sSec, eSec - sSec);
+      isPlaying = true;
+      const t = i18n[currentLang] || i18n.uk;
+      document.getElementById('btnPlay').textContent = t.btnStop;
+    });
+
+    function encodeWav(abuffer) {
+      const ch = abuffer.numberOfChannels;
+      const len = abuffer.length * ch * 2 + 44;
+      const buf = new ArrayBuffer(len);
+      const view = new DataView(buf);
+      let pos = 0;
+      const u16 = d => { view.setUint16(pos, d, true); pos += 2; };
+      const u32 = d => { view.setUint32(pos, d, true); pos += 4; };
+
+      u32(0x46464952); u32(len - 8); u32(0x45564157);
+      u32(0x20746d66); u32(16); u16(1); u16(ch);
+      u32(abuffer.sampleRate); u32(abuffer.sampleRate * 2 * ch);
+      u16(ch * 2); u16(16); u32(0x61746164); u32(len - pos - 4);
+
+      const chans = [];
+      for (let i = 0; i < ch; i++) chans.push(abuffer.getChannelData(i));
+      let off = 0;
+      while (pos < len) {
+        for (let i = 0; i < ch; i++) {
+          let s = Math.max(-1, Math.min(1, chans[i][off]));
+          view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          pos += 2;
+        }
+        off++;
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    document.getElementById('btnExport').addEventListener('click', async () => {
+      if (!audioBuffer) return;
+      stopAudioPreview();
+      const t = i18n[currentLang] || i18n.uk;
+      const st = document.getElementById('aStatus');
+      const btn = document.getElementById('btnExport');
+      st.textContent = t.rendering;
+      btn.disabled = true;
+
+      setTimeout(async () => {
+        try {
+          const sSec = parseFloat(rangeStart.value);
+          const eSec = parseFloat(rangeEnd.value);
+          const dur = eSec - sSec;
+          const sr = audioBuffer.sampleRate;
+          const ch = audioBuffer.numberOfChannels;
+          const offline = new OfflineAudioContext(ch, Math.max(1, Math.floor(dur * sr)), sr);
+
+          const src = offline.createBufferSource();
+          src.buffer = audioBuffer;
+          const processed = buildAudioGraph(offline, src);
+
+          const fade = parseFloat(document.getElementById('fadeOpt').value);
+          const fGain = offline.createGain();
+          fGain.gain.setValueAtTime(fade > 0 ? 0.001 : 1, 0);
+          if (fade > 0 && dur > fade * 2) {
+            fGain.gain.linearRampToValueAtTime(1, fade);
+            fGain.gain.setValueAtTime(1, dur - fade);
+            fGain.gain.linearRampToValueAtTime(0.001, dur);
+          }
+
+          processed.connect(fGain);
+          fGain.connect(offline.destination);
+          src.start(0, sSec, dur);
+
+          const rendered = await offline.startRendering();
+          const blob = encodeWav(rendered);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${baseFileName}_buzao.wav`;
+          a.click();
+          URL.revokeObjectURL(url);
+          st.textContent = t.done;
+        } catch (err) {
+          st.textContent = 'Error: ' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      }, 50);
+    });
+
+    // ================= COVER STUDIO =================
+    const cCanvas = document.getElementById('coverCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    let coverImg = null;
+    let coverFilter = 'gold';
+    let coverFrame = 'single';
+
+    const brandLogo = new Image();
+    let logoLoaded = false;
+    brandLogo.onload = () => { logoLoaded = true; renderCover(); };
+    brandLogo.src = '/favicon.png';
+
+    document.querySelectorAll('[data-cfilter]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-cfilter]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        coverFilter = b.dataset.cfilter;
+        renderCover();
+      });
+    });
+
+    document.querySelectorAll('[data-frame]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-frame]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        coverFrame = b.dataset.frame;
+        renderCover();
+      });
+    });
+
+    document.getElementById('cUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { coverImg = img; renderCover(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    ['cFormat', 'cArtist', 'cTitle', 'cBright', 'cContrast', 'cVignette', 'cFont', 'cExplicit', 'cWatermark'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCover);
+    });
+
+    function applyPixelAdjustments(ctx, w, h, filterName, brightPct, contrastPct) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const bFactor = brightPct / 100;
+      const cFactor = (contrastPct / 100);
+      const intercept = 128 * (1 - cFactor);
+
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i] * bFactor * cFactor + intercept;
+        let g = d[i + 1] * bFactor * cFactor + intercept;
+        let b = d[i + 2] * bFactor * cFactor + intercept;
+
+        if (filterName === 'bw') {
+          const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = avg * 1.05; g = avg * 1.05; b = avg * 1.05;
+        } else if (filterName === 'gold') {
+          r = r * 1.12 + 10;
+          g = g * 1.03 + 4;
+          b = b * 0.80;
+        } else if (filterName === 'neon') {
+          r = r * 0.78;
+          g = g * 1.06 + 6;
+          b = b * 1.28 + 18;
+        }
+
+        d[i] = Math.max(0, Math.min(255, r));
+        d[i + 1] = Math.max(0, Math.min(255, g));
+        d[i + 2] = Math.max(0, Math.min(255, b));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function renderCover() {
+      const isStory = document.getElementById('cFormat').value === 'story';
+      cCanvas.width = isStory ? 1080 : 3000;
+      cCanvas.height = isStory ? 1920 : 3000;
+      const w = cCanvas.width, h = cCanvas.height;
+      const s = w / 3000;
+
+      const br = parseInt(document.getElementById('cBright').value, 10);
+      const ct = parseInt(document.getElementById('cContrast').value, 10);
+      const vg = parseInt(document.getElementById('cVignette').value, 10) / 100;
+      document.getElementById('vBr').textContent = br + '%';
+      document.getElementById('vCt').textContent = ct + '%';
+      document.getElementById('vVg').textContent = Math.round(vg * 100) + '%';
+      document.getElementById('cResInfo').textContent = isStory
+        ? '1080 × 1920 px · Stories / Reels / TikTok'
+        : '3000 × 3000 px · Spotify / Apple Music';
+
+      if (coverImg) {
+        const scale = Math.max(w / coverImg.width, h / coverImg.height);
+        const nw = coverImg.width * scale, nh = coverImg.height * scale;
+        cCtx.drawImage(coverImg, (w - nw) / 2, (h - nh) / 2, nw, nh);
+      } else {
+        const grad = cCtx.createRadialGradient(w * 0.5, h * 0.38, 120 * s, w * 0.5, h * 0.5, h * 0.85);
+        if (coverFilter === 'gold') {
+          grad.addColorStop(0, '#3a2d12'); grad.addColorStop(0.55, '#17130a'); grad.addColorStop(1, '#060608');
+        } else if (coverFilter === 'neon') {
+          grad.addColorStop(0, '#0f294a'); grad.addColorStop(0.55, '#09152b'); grad.addColorStop(1, '#040711');
+        } else {
+          grad.addColorStop(0, '#262932'); grad.addColorStop(0.55, '#12141a'); grad.addColorStop(1, '#06070a');
+        }
+        cCtx.fillStyle = grad;
+        cCtx.fillRect(0, 0, w, h);
+      }
+
+      applyPixelAdjustments(cCtx, w, h, coverFilter, br, ct);
+
+      const vig = cCtx.createLinearGradient(0, 0, 0, h);
+      vig.addColorStop(0, `rgba(0,0,0,${0.65 * vg})`);
+      vig.addColorStop(0.5, `rgba(0,0,0,${0.15 * vg})`);
+      vig.addColorStop(1, `rgba(0,0,0,${0.92 * vg})`);
+      cCtx.fillStyle = vig;
+      cCtx.fillRect(0, 0, w, h);
+
+      const accentColor = coverFilter === 'gold' ? '#e5c158' : (coverFilter === 'neon' ? '#38bdf8' : '#ffffff');
+
+      if (coverFrame === 'single') {
+        cCtx.strokeStyle = accentColor;
+        cCtx.lineWidth = 10 * s;
+        cCtx.strokeRect(90 * s, 90 * s, w - 180 * s, h - 180 * s);
+      } else if (coverFrame === 'double') {
+        cCtx.strokeStyle = accentColor;
+        cCtx.lineWidth = 8 * s;
+        cCtx.strokeRect(85 * s, 85 * s, w - 170 * s, h - 170 * s);
+        cCtx.lineWidth = 3 * s;
+        cCtx.strokeRect(115 * s, 115 * s, w - 230 * s, h - 230 * s);
+      } else if (coverFrame === 'vinyl') {
+        const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.32;
+        cCtx.save();
+        cCtx.beginPath();
+        cCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+        cCtx.fillStyle = 'rgba(10, 10, 14, 0.85)';
+        cCtx.fill();
+        cCtx.lineWidth = 8 * s;
+        cCtx.strokeStyle = accentColor;
+        cCtx.stroke();
+
+        cCtx.beginPath();
+        cCtx.arc(cx, cy, rad * 0.34, 0, Math.PI * 2);
+        cCtx.fillStyle = accentColor;
+        cCtx.fill();
+
+        cCtx.beginPath();
+        cCtx.arc(cx, cy, rad * 0.06, 0, Math.PI * 2);
+        cCtx.fillStyle = '#0b0c10';
+        cCtx.fill();
+        cCtx.restore();
+      }
+
+      const fontFam = document.getElementById('cFont').value;
+      cCtx.fillStyle = accentColor;
+      cCtx.textAlign = 'center';
+      cCtx.font = `700 ${Math.round(130 * s)}px ${fontFam}`;
+      cCtx.fillText(document.getElementById('cArtist').value.toUpperCase(), w / 2, 310 * s);
+
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = `800 ${Math.round(205 * s)}px ${fontFam}`;
+      cCtx.fillText(document.getElementById('cTitle').value.toUpperCase(), w / 2, h - 340 * s);
+
+      if (document.getElementById('cExplicit').checked) {
+        const bw = 380 * s, bh = 230 * s;
+        const bx = w - bw - 160 * s, by = h - bh - 160 * s;
+        cCtx.fillStyle = '#000000';
+        cCtx.fillRect(bx, by, bw, bh);
+        cCtx.strokeStyle = '#ffffff';
+        cCtx.lineWidth = 8 * s;
+        cCtx.strokeRect(bx, by, bw, bh);
+        cCtx.fillStyle = '#ffffff';
+        cCtx.font = `700 ${Math.round(44 * s)}px sans-serif`;
+        cCtx.fillText('PARENTAL', bx + bw / 2, by + 62 * s);
+        cCtx.font = `900 ${Math.round(74 * s)}px sans-serif`;
+        cCtx.fillText('ADVISORY', bx + bw / 2, by + 138 * s);
+        cCtx.font = `600 ${Math.round(34 * s)}px sans-serif`;
+        cCtx.fillText('EXPLICIT CONTENT', bx + bw / 2, by + 195 * s);
+      }
+
+      if (document.getElementById('cWatermark').checked) {
+        const lx = 160 * s;
+        const ly = h - 250 * s;
+        const lSize = 95 * s;
+
+        if (logoLoaded) {
+          cCtx.save();
+          cCtx.beginPath();
+          const r = 20 * s;
+          cCtx.moveTo(lx + r, ly);
+          cCtx.lineTo(lx + lSize - r, ly);
+          cCtx.quadraticCurveTo(lx + lSize, ly, lx + lSize, ly + r);
+          cCtx.lineTo(lx + lSize, ly + lSize - r);
+          cCtx.quadraticCurveTo(lx + lSize, ly + lSize, lx + lSize - r, ly + lSize);
+          cCtx.lineTo(lx + r, ly + lSize);
+          cCtx.quadraticCurveTo(lx, ly + lSize, lx, ly + lSize - r);
+          cCtx.lineTo(lx, ly + r);
+          cCtx.quadraticCurveTo(lx, ly, lx + r, ly);
+          cCtx.closePath();
+          cCtx.clip();
+          cCtx.drawImage(brandLogo, lx, ly, lSize, lSize);
+          cCtx.restore();
+
+          cCtx.strokeStyle = accentColor;
+          cCtx.lineWidth = 4 * s;
+          cCtx.strokeRect(lx, ly, lSize, lSize);
+
+          cCtx.fillStyle = accentColor;
+          cCtx.textAlign = 'left';
+          cCtx.font = `800 ${Math.round(58 * s)}px sans-serif`;
+          cCtx.fillText('BUZAO', lx + lSize + 26 * s, ly + lSize * 0.68);
+        } else {
+          cCtx.fillStyle = accentColor;
+          cCtx.textAlign = 'left';
+          cCtx.font = `800 ${Math.round(62 * s)}px sans-serif`;
+          cCtx.fillText('BUZAO', lx, h - 180 * s);
+        }
+      }
+    }
+
+    document.getElementById('cDownload').addEventListener('click', () => {
+      const link = document.createElement('a');
+      const clean = (document.getElementById('cTitle').value || 'cover').toLowerCase().replace(/\s+/g, '_');
+      link.download = `${clean}_buzao.png`;
+      link.href = cCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    applyLanguage(currentLang);
+    renderCover();
+  </script>
+</body>
+</html>
