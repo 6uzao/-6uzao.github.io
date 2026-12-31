@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUZAO — Cover Studio</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #151821;
+      --accent: #d4af37;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 22px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0;
+    }
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #2a2f3d;
+      background: #151821;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .lang-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      max-width: 1000px;
+      width: 100%;
+    }
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    .controls {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    input[type="text"], select, input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #2a2f3d;
+      background: #0e1017;
+      color: #fff;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .row { display: flex; gap: 10px; }
+    .btn-preset {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #2a2f3d;
+      background: #0e1017;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-preset.active { border-color: var(--accent); color: var(--accent); }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 6px 0;
+    }
+    .download-btn {
+      margin-top: 8px;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #e5c158, #b8860b);
+      color: #000;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 540px;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1 id="uiTitle">BUZAO Cover Studio</h1>
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="uk">UA</button>
+      <button class="lang-btn" data-lang="ru">RU</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="controls">
+      <div>
+        <label id="lblFormat">Формат полотна</label>
+        <select id="format">
+          <option value="square" id="optSquare">Обкладинка треку (3000 × 3000 px)</option>
+          <option value="story" id="optStory">Stories / Reels (1080 × 1920 px)</option>
+        </select>
+      </div>
+
+      <div>
+        <label id="lblUpload">Фонове фото</label>
+        <input type="file" id="upload" accept="image/*" />
+      </div>
+
+      <div>
+        <label id="lblArtist">Артист</label>
+        <input type="text" id="artist" value="BUZAO" maxlength="30" />
+      </div>
+
+      <div>
+        <label id="lblTrack">Назва треку</label>
+        <input type="text" id="title" value="NIGHT DRIVE" maxlength="35" />
+      </div>
+
+      <div>
+        <label id="lblFilter">Стиль кольорокорекції</label>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn-preset active" data-filter="gold">Gold</button>
+          <button class="btn-preset" data-filter="neon">Night</button>
+          <button class="btn-preset" data-filter="bw">B&amp;W</button>
+          <button class="btn-preset" data-filter="none" id="fltClean">Чистий</button>
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <span id="lblExplicit">Значок Parental Advisory</span>
+        <input type="checkbox" id="explicit" checked />
+      </div>
+
+      <div class="checkbox-row">
+        <span id="lblWatermark">Логотип BUZAO</span>
+        <input type="checkbox" id="watermark" checked />
+      </div>
+
+      <button class="download-btn" id="download">Завантажити PNG</button>
+    </div>
+
+    <div class="preview-wrap">
+      <canvas id="canvas" width="3000" height="3000"></canvas>
+      <div class="hint" id="resInfo">Експорт: 3000 × 3000 px (стандарт Spotify / Apple Music)</div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      uk: {
+        uiTitle: 'BUZAO Cover Studio',
+        lblFormat: 'Формат полотна',
+        optSquare: 'Обкладинка треку (3000 × 3000 px)',
+        optStory: 'Stories / Reels (1080 × 1920 px)',
+        lblUpload: 'Фонове фото',
+        lblArtist: 'Артист',
+        lblTrack: 'Назва треку',
+        lblFilter: 'Стиль кольорокорекції',
+        fltClean: 'Чистий',
+        lblExplicit: 'Значок Parental Advisory',
+        lblWatermark: 'Логотип BUZAO',
+        download: 'Завантажити PNG',
+        hintSquare: 'Експорт: 3000 × 3000 px (стандарт Spotify / Apple Music)',
+        hintStory: 'Експорт: 1080 × 1920 px (вертикальний формат для Stories / TikTok)'
+      },
+      ru: {
+        uiTitle: 'BUZAO Cover Studio',
+        lblFormat: 'Формат холста',
+        optSquare: 'Обложка трека (3000 × 3000 px)',
+        optStory: 'Stories / Reels (1080 × 1920 px)',
+        lblUpload: 'Фоновое фото',
+        lblArtist: 'Артист',
+        lblTrack: 'Название трека',
+        lblFilter: 'Стиль цветокоррекции',
+        fltClean: 'Чистый',
+        lblExplicit: 'Значок Parental Advisory',
+        lblWatermark: 'Логотип BUZAO',
+        download: 'Скачать PNG',
+        hintSquare: 'Экспорт: 3000 × 3000 px (стандарт Spotify / Apple Music)',
+        hintStory: 'Экспорт: 1080 × 1920 px (вертикальный формат для Stories / TikTok)'
+      },
+      en: {
+        uiTitle: 'BUZAO Cover Studio',
+        lblFormat: 'Canvas Format',
+        optSquare: 'Track Cover (3000 × 3000 px)',
+        optStory: 'Stories / Reels (1080 × 1920 px)',
+        lblUpload: 'Background Photo',
+        lblArtist: 'Artist',
+        lblTrack: 'Track Title',
+        lblFilter: 'Color Preset',
+        fltClean: 'Clean',
+        lblExplicit: 'Parental Advisory Badge',
+        lblWatermark: 'BUZAO Logo',
+        download: 'Download PNG',
+        hintSquare: 'Export: 3000 × 3000 px (Spotify / Apple Music standard)',
+        hintStory: 'Export: 1080 × 1920 px (vertical format for Stories / TikTok)'
+      }
+    };
+
+    function detectSiteLanguage() {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      const storedLang = localStorage.getItem('lang') || localStorage.getItem('language') || localStorage.getItem('siteLang');
+      const htmlLang = document.documentElement.lang;
+      const navLang = (navigator.language || 'uk').slice(0, 2);
+
+      const raw = (urlLang || storedLang || htmlLang || navLang || 'uk').toLowerCase().slice(0, 2);
+      if (raw === 'ua' || raw === 'uk') return 'uk';
+      if (raw === 'ru') return 'ru';
+      if (raw === 'en') return 'en';
+      return 'uk';
+    }
+
+    let currentLang = detectSiteLanguage();
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const formatEl = document.getElementById('format');
+    const uploadEl = document.getElementById('upload');
+    const artistEl = document.getElementById('artist');
+    const titleEl = document.getElementById('title');
+    const explicitEl = document.getElementById('explicit');
+    const watermarkEl = document.getElementById('watermark');
+    const resInfo = document.getElementById('resInfo');
+    const presetBtns = document.querySelectorAll('.btn-preset');
+    const langBtns = document.querySelectorAll('.lang-btn');
+
+    let userImg = null;
+    let currentFilter = 'gold';
+
+    // Подгрузка вашего логотипа favicon.png с сайта (с резервным текстом BUZAO, если файл недоступен)
+    const brandLogo = new Image();
+    brandLogo.crossOrigin = 'anonymous';
+    let logoLoaded = false;
+    brandLogo.onload = () => { logoLoaded = true; render(); };
+    brandLogo.src = '/favicon.png';
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('lang', lang);
+      document.documentElement.lang = lang;
+
+      const t = i18n[lang] || i18n.uk;
+      document.getElementById('uiTitle').textContent = t.uiTitle;
+      document.getElementById('lblFormat').textContent = t.lblFormat;
+      document.getElementById('optSquare').textContent = t.optSquare;
+      document.getElementById('optStory').textContent = t.optStory;
+      document.getElementById('lblUpload').textContent = t.lblUpload;
+      document.getElementById('lblArtist').textContent = t.lblArtist;
+      document.getElementById('lblTrack').textContent = t.lblTrack;
+      document.getElementById('lblFilter').textContent = t.lblFilter;
+      document.getElementById('fltClean').textContent = t.fltClean;
+      document.getElementById('lblExplicit').textContent = t.lblExplicit;
+      document.getElementById('lblWatermark').textContent = t.lblWatermark;
+      document.getElementById('download').textContent = t.download;
+
+      langBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      render();
+    }
+
+    langBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    // Автосинхронизация, если язык переключили в другой вкладке/блоке сайта через localStorage
+    window.addEventListener('storage', (e) => {
+      if (['lang', 'language', 'siteLang'].includes(e.key) && e.newValue) {
+        applyLanguage(detectSiteLanguage());
+      }
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    uploadEl.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { userImg = img; render(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    [formatEl, artistEl, titleEl, explicitEl, watermarkEl].forEach(el => {
+      el.addEventListener('input', render);
+    });
+
+    function drawCoverImage(img, w, h) {
+      const scale = Math.max(w / img.width, h / img.height);
+      const nw = img.width * scale;
+      const nh = img.height * scale;
+      ctx.drawImage(img, (w - nw) / 2, (h - nh) / 2, nw, nh);
+    }
+
+    function render() {
+      const t = i18n[currentLang] || i18n.uk;
+      const isStory = formatEl.value === 'story';
+      canvas.width = isStory ? 1080 : 3000;
+      canvas.height = isStory ? 1920 : 3000;
+      const w = canvas.width;
+      const h = canvas.height;
+      const s = w / 3000;
+
+      resInfo.textContent = isStory ? t.hintStory : t.hintSquare;
+
+      ctx.save();
+      if (currentFilter === 'bw') ctx.filter = 'grayscale(100%) contrast(125%)';
+      else if (currentFilter === 'neon') ctx.filter = 'contrast(115%) saturate(135%) hue-rotate(190deg)';
+      else if (currentFilter === 'gold') ctx.filter = 'contrast(118%) sepia(25%)';
+      else ctx.filter = 'none';
+
+      if (userImg) {
+        drawCoverImage(userImg, w, h);
+      } else {
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.35, 100 * s, w * 0.5, h * 0.5, h * 0.8);
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(0.5, '#0f172a');
+        grad.addColorStop(1, '#050608');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+
+      const vignette = ctx.createLinearGradient(0, 0, 0, h);
+      vignette.addColorStop(0, 'rgba(0,0,0,0.45)');
+      vignette.addColorStop(0.5, 'rgba(0,0,0,0.15)');
+      vignette.addColorStop(1, 'rgba(0,0,0,0.82)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = currentFilter === 'gold' ? 'rgba(212,175,55,0.55)' : 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 10 * s;
+      ctx.strokeRect(90 * s, 90 * s, w - 180 * s, h - 180 * s);
+
+      ctx.fillStyle = currentFilter === 'gold' ? '#e5c158' : '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = `700 ${Math.round(130 * s)}px sans-serif`;
+      ctx.fillText(artistEl.value.toUpperCase(), w / 2, 310 * s);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(210 * s)}px sans-serif`;
+      ctx.fillText(titleEl.value.toUpperCase(), w / 2, h - 320 * s);
+
+      if (explicitEl.checked) {
+        const bw = 380 * s;
+        const bh = 230 * s;
+        const bx = w - bw - 160 * s;
+        const by = h - bh - 160 * s;
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 8 * s;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${Math.round(44 * s)}px sans-serif`;
+        ctx.fillText('PARENTAL', bx + bw / 2, by + 62 * s);
+        ctx.font = `900 ${Math.round(74 * s)}px sans-serif`;
+        ctx.fillText('ADVISORY', bx + bw / 2, by + 138 * s);
+        ctx.font = `600 ${Math.round(34 * s)}px sans-serif`;
+        ctx.fillText('EXPLICIT CONTENT', bx + bw / 2, by + 195 * s);
+      }
+
+      if (watermarkEl.checked) {
+        const logoSize = 150 * s;
+        const lx = 160 * s;
+        const ly = h - logoSize - 160 * s;
+
+        if (logoLoaded) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(lx, ly, logoSize, logoSize, 24 * s);
+          ctx.clip();
+          ctx.drawImage(brandLogo, lx, ly, logoSize, logoSize);
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(212,175,55,0.6)';
+          ctx.lineWidth = 4 * s;
+          ctx.beginPath();
+          ctx.roundRect(lx, ly, logoSize, logoSize, 24 * s);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(229,193,88,0.85)';
+          ctx.textAlign = 'left';
+          ctx.font = `700 ${Math.round(54 * s)}px sans-serif`;
+          ctx.fillText('BUZAO', lx + logoSize + 36 * s, ly + logoSize / 2 + 18 * s);
+        } else {
+          ctx.fillStyle = 'rgba(229,193,88,0.85)';
+          ctx.textAlign = 'left';
+          ctx.font = `700 ${Math.round(64 * s)}px sans-serif`;
+          ctx.fillText('BUZAO', 160 * s, h - 170 * s);
+        }
+      }
+    }
+
+    document.getElementById('download').addEventListener('click', () => {
+      const link = document.createElement('a');
+      const cleanTitle = (titleEl.value || 'cover').toLowerCase().replace(/\s+/g, '_');
+      link.download = `${cleanTitle}_buzao.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
