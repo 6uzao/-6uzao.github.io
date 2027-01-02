@@ -887,6 +887,52 @@ document.querySelectorAll('.white-key, .black-key').forEach(key => {
     setTimeout(() => key.classList.remove('active'), 160);
   });
 });
+const PAD_TRANSLATIONS = {
+  ru: ['Бочка', 'Снейр', 'Хэт', 'Клэп', 'Бас-лид', 'Арпеджио', 'Аккорд', 'Пэд', 'Райзер', 'Лазер', 'Эхо-удар', 'Авто-бит'],
+  ua: ['Бочка', 'Снейр', 'Хет', 'Клеп', 'Бас-лід', 'Арпеджіо', 'Акорд', 'Пед', 'Райзер', 'Лазер', 'Ехо-удар', 'Авто-біт'],
+  uk: ['Бочка', 'Снейр', 'Хет', 'Клеп', 'Бас-лід', 'Арпеджіо', 'Акорд', 'Пед', 'Райзер', 'Лазер', 'Ехо-удар', 'Авто-біт'],
+  en: ['Kick', 'Snare', 'Hi-Hat', 'Clap', 'Bass Lead', 'Arpeggio', 'Chord', 'Pad', 'Riser', 'Laser', 'Echo Hit', 'Auto-Beat']
+};
+
+function setGrooveboxLang(lang) {
+  if (!lang) return;
+  const code = lang.toLowerCase().trim();
+  const labels = PAD_TRANSLATIONS[code] || PAD_TRANSLATIONS.ru;
+  document.documentElement.lang = code;
+  document.querySelectorAll('.pad').forEach((pad) => {
+    const idx = parseInt(pad.dataset.idx, 10);
+    const nameEl = pad.querySelector('.pad-name');
+    if (nameEl && labels[idx]) {
+      nameEl.textContent = labels[idx];
+    }
+  });
+}
+
+// 1. Автоопределение из параметра ссылки (?lang=ua / ?lang=en) или из общей памяти сайта (localStorage)
+(function initLang() {
+  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  const savedLang = localStorage.getItem('lang') || localStorage.getItem('language') || localStorage.getItem('siteLang');
+  let parentLang = null;
+  try {
+    parentLang = window.parent && window.parent.document.documentElement.lang;
+  } catch (e) {}
+  setGrooveboxLang(urlLang || savedLang || parentLang || 'ru');
+})();
+
+// 2. Мгновенное переключение при клике на кнопки UA / RU / EN на основном сайте
+window.addEventListener('message', (event) => {
+  if (typeof event.data === 'string' && PAD_TRANSLATIONS[event.data.toLowerCase()]) {
+    setGrooveboxLang(event.data);
+  } else if (event.data && event.data.lang) {
+    setGrooveboxLang(event.data.lang);
+  }
+});
+
+window.addEventListener('storage', (event) => {
+  if (['lang', 'language', 'siteLang'].includes(event.key) && event.newValue) {
+    setGrooveboxLang(event.newValue);
+  }
+});
 </script>
 </body>
 </html>
