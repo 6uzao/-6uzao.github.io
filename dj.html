@@ -911,7 +911,7 @@ function setGrooveboxLang(lang) {
 // 1. Автоопределение из параметра ссылки (?lang=ua / ?lang=en) или из общей памяти сайта (localStorage)
 (function initLang() {
   const urlLang = new URLSearchParams(window.location.search).get('lang');
-  const savedLang = localStorage.getItem('lang') || localStorage.getItem('language') || localStorage.getItem('siteLang');
+  const savedLang = localStorage.getItem('buzao_lang') || localStorage.getItem('language') || localStorage.getItem('siteLang');
   let parentLang = null;
   try {
     parentLang = window.parent && window.parent.document.documentElement.lang;
@@ -929,7 +929,7 @@ window.addEventListener('message', (event) => {
 });
 
 window.addEventListener('storage', (event) => {
-  if (['lang', 'language', 'siteLang'].includes(event.key) && event.newValue) {
+  if (['buzao_lang', 'language', 'siteLang'].includes(event.key) && event.newValue) {
     setGrooveboxLang(event.newValue);
   }
 });
